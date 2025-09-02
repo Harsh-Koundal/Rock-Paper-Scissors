@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Rock Paper Scissors</title>
+  <style>
+    body {
+      background-color: black;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .move {
+      width: 100px;
+      border: none;
+      border-radius: 90px;
+      height: 100px;
+      border: 3px solid white;
+      background-color: transparent;
+      margin: 10px;
+    }
+
+    img {
+      width: 50px;
+      height: 45px;
+    }
+
+    .move-icon {
+      width: 50px;
+      height: 45px;
+      margin: 0 5px;
+    }
+
+    .score {
+      margin-top: 60px;
+    }
+
+    .js-result {
+      font-size: 30px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+    .reset-score {
+      border: none;
+      background-color: white;
+      color: black;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .auto-play{
+      border: none;
+      background-color: white;
+      color: black;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .reset-score:hover {
+      background-color: #ddd;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <p>Rock Paper Scissors</p>
+
+    <button onclick="playgame('Rock')" class="move"><img src="images/rock-emoji.png" alt="Rock" /></button>
+    <button onclick="playgame('Paper')" class="move"><img src="images/paper-emoji.png" alt="Paper" /></button>
+    <button onclick="playgame('Scissors')" class="move"><img src="images/scissors-emoji.png" alt="Scissors" /></button>
+
+    <p class="js-result"></p>
+    <p class="js-moves"></p>
+    <p class="js-score score"></p>
+
+    <button class="reset-score" onclick="resetscore()">Reset score</button>
+    <button class="auto-play" onclick="autoplay() 
+    stopauto()
+    ">Auto Play</button>
+  </div>
+
+  <script>
+    let score = JSON.parse(localStorage.getItem('score')) || {
+      won: 0,
+      lose: 0,
+      tie: 0
+    };
+
+    let intervalId = null;
+
+    function pickcomputermove() {
+      const moves = ['Rock', 'Paper', 'Scissors'];
+      const randomIndex = Math.floor(Math.random() * 3);
+      return moves[randomIndex];
+    }
+
+    function playgame(playermove) {
+      const computermove = pickcomputermove();
+      let result = '';
+
+      if (playermove === computermove) {
+        result = 'Tie';
+        score.tie++;
+      } else if (
+        (playermove === 'Rock' && computermove === 'Scissors') ||
+        (playermove === 'Paper' && computermove === 'Rock') ||
+        (playermove === 'Scissors' && computermove === 'Paper')
+      ) {
+        result = 'You won';
+        score.won++;
+      } else {
+        result = 'You lose';
+        score.lose++;
+      }
+
+      document.querySelector('.js-result').innerHTML = result;
+
+      document.querySelector('.js-score').innerHTML =
+        `Wins: ${score.won}, Losses: ${score.lose}, Ties: ${score.tie}`;
+
+      document.querySelector('.js-moves').innerHTML =
+        `You <img src="images/${playermove.toLowerCase()}-emoji.png" class="move-icon"> 
+         <img src="images/${computermove.toLowerCase()}-emoji.png" class="move-icon"> Computer`;
+
+      localStorage.setItem('score', JSON.stringify(score));
+    }
+
+    function resetscore() {
+      score = { won: 0, lose: 0, tie: 0 };
+      localStorage.removeItem('score');
+
+      document.querySelector('.js-score').innerHTML = '';
+      document.querySelector('.js-result').innerHTML = '';
+      document.querySelector('.js-moves').innerHTML = '';
+
+      alert('Score has been Reset');
+    }
+
+    function autoplay() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        alert('Auto play stopped');
+      } else {
+        intervalId = setInterval(() => {
+          const moves = ['Rock', 'Paper', 'Scissors'];
+          const randomMove = moves[Math.floor(Math.random() * 3)];
+          playgame(randomMove);
+        }, 1000);
+      }
+    }
+
+    const stopauto = ()=>{
+      const button = document.querySelector('.auto-play');
+      if(button.innerHTML === 'Auto Play'){
+        button.innerHTML = 'Stop AutoPlay'
+      }
+      else{
+        button.innerHTML = 'Auto Play'
+      }
+    }
+
+    // Initial display setup
+    document.querySelector('.js-score').innerHTML =
+      `Wins: ${score.won}, Losses: ${score.lose}, Ties: ${score.tie}`;
+  </script>
+</body>
+
+</html>
+
+
+
+
